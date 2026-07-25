@@ -1,0 +1,12 @@
+services:
+  api:
+    build: ..
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://user:pass@db:5432/orders_db
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+  db:
+    image: postgres:15-alpine
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
