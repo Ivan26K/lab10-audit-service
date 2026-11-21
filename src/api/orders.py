@@ -10,3 +10,7 @@ def create_order(order: OrderCreate):
 @router.get("/{order_id}")
 def get_order(order_id: int):
     return {"order_id": order_id, "status": "in_transit"}
+
+@router.delete("/{order_id}")
+def cancel_order(order_id: int):
+    return {"order_id": order_id, "status": "cancelled"}
