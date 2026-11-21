@@ -30,3 +30,4 @@ C4Container
 - POST /orders/ - Request {"item_name": "string", "quantity": 1, "destination": "string"} - Response 200 {"status": "created", "order": {...}}
 - GET /orders/{order_id} - Response 200 {"order_id": 1, "status": "in_transit"}
 - GET /health - Response 200 {"status": "ok"}
+- DELETE /orders/{order_id} - Cancels an active order. Response 200 {"order_id": 1, "status": "cancelled"}

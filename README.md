@@ -12,3 +12,6 @@ REST microservice for creating and tracking delivery orders with asynchronous ev
 - System Design Document: [docs/sdd.md](docs/sdd.md)
 - Infrastructure Specification: [docs/isd.md](docs/isd.md)
 - Architecture Decision Records: [docs/architecture/adr/](docs/architecture/adr/)
+
+## Supported Operations
+- Create, view, and cancel delivery orders via /orders endpoints.
