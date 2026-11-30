@@ -157,6 +157,10 @@ components:
       example: in_transit
 
     OrderCreate:
+      example:
+        item_name: Контролер PLC-200
+        quantity: 5
+        destination: м. Чернівці, склад №4
       type: object
       description: Вхідна модель створення замовлення
       required:
@@ -179,6 +183,12 @@ components:
           example: м. Чернівці, склад №4
 
     OrderCreateResponse:
+      example:
+        status: created
+        order:
+          item_name: Контролер PLC-200
+          quantity: 5
+          destination: м. Чернівці, склад №4
       type: object
       description: Відповідь при створенні замовлення
       required:
@@ -191,6 +201,9 @@ components:
           $ref: '#/components/schemas/OrderCreate'
 
     OrderStatusResponse:
+      example:
+        order_id: 101
+        status: in_transit
       type: object
       description: Відповідь зі статусом замовлення
       required:
@@ -205,6 +218,8 @@ components:
           $ref: '#/components/schemas/OrderStatus'
 
     HealthResponse:
+      example:
+        status: ok
       type: object
       description: Відповідь перевірки здоров'я сервісу
       required:
@@ -217,6 +232,9 @@ components:
           example: ok
 
     Error:
+      example:
+        code: ORDER_NOT_FOUND
+        message: Замовлення з вказаним ID не знайдено
       type: object
       description: Уніфікований формат помилки API
       required:
