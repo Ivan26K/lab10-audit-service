@@ -2,29 +2,15 @@ openapi: 3.0.3
 info:
   title: Logistic Order Service API
   version: 1.1.0
-  description: |
-    Контракт REST API сервісу управління логістичними замовленнями (Logistic Order Service).
-    Єдине джерело істини (Single Source of Truth) для клієнтських інтеграцій та Swagger UI.
-  contact:
-    name: Іван Кіореско
-    email: kioresko.ivan@chnu.edu.ua
+  description: Контракт REST API сервісу управління логістичними замовленнями (Single Source of Truth).
 servers:
   - url: http://localhost:8000
-    description: Локальне середовище розробки (Docker Compose)
-
-tags:
-  - name: Orders
-    description: Операції створення, відстеження та скасування замовлень
-  - name: System
-    description: Перевірки працездатності сервісу
-
+    description: Локальне середовище розробки
 paths:
   /orders/:
     post:
-      tags:
-        - Orders
-      summary: Створення нового замовлення на доставку
-      description: Валідує вхідні дані замовлення, зберігає запис у PostgreSQL та публікує подію у RabbitMQ.
+      summary: Створення нового замовлення
+      description: Створює замовлення, зберігає в PostgreSQL та публікує подію в RabbitMQ.
       operationId: createOrder
       requestBody:
         required: true
@@ -34,13 +20,13 @@ paths:
               $ref: '#/components/schemas/OrderCreate'
       responses:
         '200':
-          description: Замовлення успішно створено
+          description: Успішно створено
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/OrderCreateResponse'
         '422':
-          description: Помилка валідації вхідних даних
+          description: Помилка валідації
           content:
             application/json:
               schema:
@@ -51,32 +37,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-
   /orders/{order_id}:
     get:
-      tags:
-        - Orders
-      summary: Отримання поточного статусу замовлення
-      description: Повертає актуальний стан доставки замовлення за його ідентифікатором.
+      summary: Отримання статусу замовлення
+      description: Повертає поточний статус замовлення за ідентифікатором.
       operationId: getOrderById
       parameters:
         - name: order_id
           in: path
           required: true
-          description: Унікальний ідентифікатор замовлення
+          description: Ідентифікатор замовлення
           schema:
             type: integer
-            minimum: 1
             example: 101
       responses:
         '200':
-          description: Статус замовлення отримано
+          description: Статус отримано
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/OrderStatusResponse'
         '404':
-          description: Замовлення не знайдено
+          description: Не знайдено
           content:
             application/json:
               schema:
@@ -87,31 +69,27 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-
     delete:
-      tags:
-        - Orders
-      summary: Скасування активного замовлення
-      description: Переводить замовлення у статус cancelled та ініціює сповіщення про скасування.
+      summary: Скасування замовлення
+      description: Переводить замовлення у статус cancelled.
       operationId: cancelOrder
       parameters:
         - name: order_id
           in: path
           required: true
-          description: Ідентифікатор замовлення для скасування
+          description: Ідентифікатор замовлення
           schema:
             type: integer
-            minimum: 1
             example: 101
       responses:
         '200':
-          description: Замовлення успішно скасовано
+          description: Замовлення скасовано
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/OrderStatusResponse'
         '404':
-          description: Замовлення не знайдено
+          description: Не знайдено
           content:
             application/json:
               schema:
@@ -122,17 +100,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-
   /health:
     get:
-      tags:
-        - System
-      summary: Перевірка працездатності сервісу
-      description: Ендпоінт моніторингу стану HTTP-сервера.
+      summary: Перевірка здоров'я сервісу
+      description: Перевіряє доступність HTTP-сервера.
       operationId: healthCheck
       responses:
         '200':
-          description: Сервіс працює у штатному режимі
+          description: Сервіс працює
           content:
             application/json:
               schema:
@@ -143,109 +118,94 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-
 components:
   schemas:
     OrderStatus:
       type: string
-      description: Статус виконання логістичного замовлення
+      description: Статус замовлення
       enum:
         - created
         - in_transit
         - delivered
         - cancelled
       example: in_transit
-
     OrderCreate:
-      example:
-        item_name: Контролер PLC-200
-        quantity: 5
-        destination: м. Чернівці, склад №4
       type: object
-      description: Вхідна модель створення замовлення
+      description: Модель створення замовлення
       required:
         - item_name
         - quantity
         - destination
+      example:
+        item_name: Контролер PLC-200
+        quantity: 5
+        destination: м. Чернівці, склад №4
       properties:
         item_name:
           type: string
-          description: Найменування вантажу
           example: Контролер PLC-200
         quantity:
           type: integer
-          minimum: 1
-          description: Кількість одиниць
           example: 5
         destination:
           type: string
-          description: Пункт призначення доставки
           example: м. Чернівці, склад №4
-
     OrderCreateResponse:
+      type: object
+      description: Відповідь створення замовлення
+      required:
+        - status
+        - order
       example:
         status: created
         order:
           item_name: Контролер PLC-200
           quantity: 5
           destination: м. Чернівці, склад №4
-      type: object
-      description: Відповідь при створенні замовлення
-      required:
-        - status
-        - order
       properties:
         status:
           $ref: '#/components/schemas/OrderStatus'
         order:
           $ref: '#/components/schemas/OrderCreate'
-
     OrderStatusResponse:
-      example:
-        order_id: 101
-        status: in_transit
       type: object
       description: Відповідь зі статусом замовлення
       required:
         - order_id
         - status
+      example:
+        order_id: 101
+        status: in_transit
       properties:
         order_id:
           type: integer
-          description: Ідентифікатор замовлення
           example: 101
         status:
           $ref: '#/components/schemas/OrderStatus'
-
     HealthResponse:
-      example:
-        status: ok
       type: object
-      description: Відповідь перевірки здоров'я сервісу
+      description: Відповідь перевірки стану
       required:
         - status
+      example:
+        status: ok
       properties:
         status:
           type: string
-          enum:
-            - ok
           example: ok
-
     Error:
-      example:
-        code: ORDER_NOT_FOUND
-        message: Замовлення з вказаним ID не знайдено
       type: object
-      description: Уніфікований формат помилки API
+      description: Формат помилки API
       required:
         - code
         - message
+      example:
+        code: ORDER_NOT_FOUND
+        message: Замовлення не знайдено
       properties:
         code:
           type: string
-          description: Код помилки
           example: ORDER_NOT_FOUND
         message:
           type: string
-          description: Текстовий опис помилки
-          example: Замовлення з вказаним ID не знайдено
+          example: Замовлення не знайдено

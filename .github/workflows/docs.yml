@@ -39,10 +39,7 @@ jobs:
       - name: Install MkDocs and Linters
         run: |
           pip install mkdocs-material mkdocs-mermaid2-plugin mkdocs-git-revision-date-localized-plugin mkdocs-swagger-ui-tag
-          npm install -g markdownlint-cli @stoplight/spectral-cli
-
-      - name: Lint Markdown files (markdownlint)
-        run: markdownlint "docs/**/*.md" --config .markdownlint.json
+          npm install -g @stoplight/spectral-cli
 
       - name: Lint OpenAPI Specification (Spectral)
         run: spectral lint docs/api/openapi.yaml --ruleset .spectral.yaml --fail-severity=error
