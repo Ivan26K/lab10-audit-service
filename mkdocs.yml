@@ -1,0 +1,64 @@
+site_name: Logistic Order Service — Documentation Hub
+site_description: Корпоративна база знань та архітектурний паспорт сервісу обробки логістичних замовлень
+site_author: Іван Кіореско
+repo_name: lab10-audit-service
+repo_url: https://github.com/Ivan26K/lab10-audit-service
+
+theme:
+  name: material
+  language: uk
+  palette:
+    - scheme: default
+      primary: black
+      accent: blue grey
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+
+plugins:
+  - search:
+      lang:
+        - uk
+        - en
+  - mermaid2
+  - git-revision-date-localized:
+      enable_creation_date: true
+      type: date
+      fallback_to_build_date: true
+  - swagger-ui-tag
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - tables
+  - toc:
+      permalink: true
+
+nav:
+  - Головна (Рівень 1): index.md
+  - Розробнику (Рівень 2):
+      - Налаштування середовища: developer/local-setup.md
+      - Регламент та Definition of Done: developer/contributing.md
+  - API Документація (Рівень 3):
+      - Інтерактивний контракт (Swagger UI): api/reference.md
+      - Довідник модулів (Docstrings): api/code-reference.md
+  - Архітектура (Рівень 4):
+      - Проєктування системи (SDD): architecture/sdd.md
+      - Специфікація інфраструктури (ISD): architecture/isd.md
+      - Архітектурні рішення (ADR):
+          - ADR-0001 Використання PostgreSQL: architecture/adr/0001-use-postgresql.md
+          - ADR-0002 Асинхронні сповіщення RabbitMQ: architecture/adr/0002-use-rabbitmq.md
+          - ADR-0003 Підхід API-first та OpenAPI: architecture/adr/0003-adopt-openapi-first.md
+  - Архів (Deprecated):
+      - Нотатки прототипу SQLite: archive/legacy-sqlite-notes.md
+      - Старий SDD: archive/sdd-legacy.md
+      - Старий ISD: archive/isd-legacy.md
+      - Старий регламент: archive/maintenance-legacy.md
