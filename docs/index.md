@@ -1,6 +1,6 @@
 ---
 
-owner: Р†РІР°РЅ РљС–РѕСЂРµСЃРєРѕ
+owner: Іван Кіореско
 
 status: published
 
@@ -14,25 +14,25 @@ tags:
 
 
 
-# Logistic Order Service вЂ” Р‘Р°Р·Р° Р·РЅР°РЅСЊ РїСЂРѕС”РєС‚Сѓ
+# Logistic Order Service — База знань проєкту
 
 
 
-РљРѕСЂРїРѕСЂР°С‚РёРІРЅР° Р±Р°Р·Р° Р·РЅР°РЅСЊ СЃРµСЂРІС–СЃСѓ **Logistic Order Service** (REST API РЅР° Python/FastAPI, PostgreSQL 15, RabbitMQ 3).
+Корпоративна база знань сервісу **Logistic Order Service** (REST API на Python/FastAPI, PostgreSQL 15, RabbitMQ 3).
 
 
 
-## Р§РѕС‚РёСЂРёСЂС–РІРЅРµРІР° РЅР°РІС–РіР°С†С–СЏ (Single Source of Truth)
+## Чотирирівнева навігація (Single Source of Truth)
 
 
 
-1. **Р С–РІРµРЅСЊ 1 (РЁРІРёРґРєРёР№ СЃС‚Р°СЂС‚):** РїСЂРёР·РЅР°С‡РµРЅРЅСЏ СЃРёСЃС‚РµРјРё С‚Р° Р·Р°РїСѓСЃРє Р·Р° 5 С…РІРёР»РёРЅ.
+1. **Рівень 1 (Швидкий старт):** призначення системи та запуск за 5 хвилин.
 
-2. **Р С–РІРµРЅСЊ 2 (Р РѕР·СЂРѕР±РЅРёРєСѓ):** [[local-setup|РќР°Р»Р°С€С‚СѓРІР°РЅРЅСЏ Р»РѕРєР°Р»СЊРЅРѕРіРѕ СЃРµСЂРµРґРѕРІРёС‰Р°]] С‚Р° [[contributing|Р РµРіР»Р°РјРµРЅС‚ docs-or-don't-merge]].
+2. **Рівень 2 (Розробнику):** [[local-setup|Налаштування локального середовища]] та [[contributing|Регламент docs-or-don't-merge]].
 
-3. **Р С–РІРµРЅСЊ 3 (API Р”РѕРєСѓРјРµРЅС‚Р°С†С–СЏ):** [[reference|Р†РЅС‚РµСЂР°РєС‚РёРІРЅРёР№ РєРѕРЅС‚СЂР°РєС‚ Swagger UI]] С‚Р° [[code-reference|Р”РѕРІС–РґРЅРёРє РјРѕРґСѓР»С–РІ]].
+3. **Рівень 3 (API Документація):** [[reference|Інтерактивний контракт Swagger UI]] та [[code-reference|Довідник модулів]].
 
-4. **Р С–РІРµРЅСЊ 4 (РђСЂС…С–С‚РµРєС‚СѓСЂР°):** [[sdd|System Design Document (SDD)]], [[isd|Infrastructure Specification (ISD)]] С‚Р° РєСѓС‰ СЂС–С€РµРЅСЊ [[0001-use-postgresql|ADR-0001]], [[0002-use-rabbitmq|ADR-0002]], [[0003-adopt-openapi-first|ADR-0003]].
+4. **Рівень 4 (Архітектура):** [[sdd|System Design Document (SDD)]], [[isd|Infrastructure Specification (ISD)]] та кущ рішень [[0001-use-postgresql|ADR-0001]], [[0002-use-rabbitmq|ADR-0002]], [[0003-adopt-openapi-first|ADR-0003]].
 
 
 
