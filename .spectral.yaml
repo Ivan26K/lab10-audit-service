@@ -1,0 +1,23 @@
+extends:
+  - "spectral:oas"
+rules:
+  operation-description: error
+  operation-operationId: error
+  oas3-schema: error
+  oas3-valid-schema-example: error
+  ensure-schema-examples:
+    description: Кожна схема в components.schemas повинна містити приклад (example)
+    message: "Схема {{property}} не містить обов'язкового поля example"
+    severity: error
+    given: "$.components.schemas.*"
+    then:
+      field: example
+      function: truthy
+  ensure-error-responses:
+    description: Кожна операція повинна описувати відповідь 500
+    message: "Операція {{path}} не містить узгодженої відповіді 500"
+    severity: error
+    given: "$.paths[*][*].responses"
+    then:
+      field: "500"
+      function: truthy

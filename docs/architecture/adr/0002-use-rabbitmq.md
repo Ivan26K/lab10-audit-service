@@ -1,6 +1,15 @@
-# ADR-0002: Asynchronous Order Notifications via RabbitMQ
-- **Status:** Accepted
-- **Context:** Sending order status updates synchronously inside HTTP handlers increased API latency and risked data loss if downstream consumers were unavailable.
-- **Considered Alternatives:** Synchronous HTTP webhook calls, Redis Pub/Sub, RabbitMQ (AMQP broker).
-- **Decision:** Decouple notification delivery using RabbitMQ message queues.
-- **Consequences:** Low API response latency and guaranteed message buffering; adds broker container operational overhead.
+---
+owner: Іван Кіореско
+status: published
+review_date: 2027-05-20
+tags:
+  - architecture
+  - adr
+---
+
+# ADR-0002: Асинхронні сповіщення через брокер RabbitMQ
+
+- **Статус:** Accepted
+- **Контекст:** Синхронне надсилання подій збільшувало затримку відповідей API.
+- **Рішення:** Використано брокер повідомлень RabbitMQ 3 (AMQP) для гарантованої асинхронної доставки.
+- **Зв'язки:** [[sdd|SDD]], [[0001-use-postgresql|ADR-0001]].

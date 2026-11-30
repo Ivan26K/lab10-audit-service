@@ -1,0 +1,233 @@
+openapi: 3.0.3
+info:
+  title: Logistic Order Service API
+  version: 1.1.0
+  description: |
+    Контракт REST API сервісу управління логістичними замовленнями (Logistic Order Service).
+    Єдине джерело істини (Single Source of Truth) для клієнтських інтеграцій та Swagger UI.
+  contact:
+    name: Іван Кіореско
+    email: kioresko.ivan@chnu.edu.ua
+servers:
+  - url: http://localhost:8000
+    description: Локальне середовище розробки (Docker Compose)
+
+tags:
+  - name: Orders
+    description: Операції створення, відстеження та скасування замовлень
+  - name: System
+    description: Перевірки працездатності сервісу
+
+paths:
+  /orders/:
+    post:
+      tags:
+        - Orders
+      summary: Створення нового замовлення на доставку
+      description: Валідує вхідні дані замовлення, зберігає запис у PostgreSQL та публікує подію у RabbitMQ.
+      operationId: createOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCreate'
+      responses:
+        '200':
+          description: Замовлення успішно створено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderCreateResponse'
+        '422':
+          description: Помилка валідації вхідних даних
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Внутрішня помилка сервера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /orders/{order_id}:
+    get:
+      tags:
+        - Orders
+      summary: Отримання поточного статусу замовлення
+      description: Повертає актуальний стан доставки замовлення за його ідентифікатором.
+      operationId: getOrderById
+      parameters:
+        - name: order_id
+          in: path
+          required: true
+          description: Унікальний ідентифікатор замовлення
+          schema:
+            type: integer
+            minimum: 1
+            example: 101
+      responses:
+        '200':
+          description: Статус замовлення отримано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderStatusResponse'
+        '404':
+          description: Замовлення не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Внутрішня помилка сервера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      tags:
+        - Orders
+      summary: Скасування активного замовлення
+      description: Переводить замовлення у статус cancelled та ініціює сповіщення про скасування.
+      operationId: cancelOrder
+      parameters:
+        - name: order_id
+          in: path
+          required: true
+          description: Ідентифікатор замовлення для скасування
+          schema:
+            type: integer
+            minimum: 1
+            example: 101
+      responses:
+        '200':
+          description: Замовлення успішно скасовано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderStatusResponse'
+        '404':
+          description: Замовлення не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Внутрішня помилка сервера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /health:
+    get:
+      tags:
+        - System
+      summary: Перевірка працездатності сервісу
+      description: Ендпоінт моніторингу стану HTTP-сервера.
+      operationId: healthCheck
+      responses:
+        '200':
+          description: Сервіс працює у штатному режимі
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '500':
+          description: Внутрішня помилка сервера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    OrderStatus:
+      type: string
+      description: Статус виконання логістичного замовлення
+      enum:
+        - created
+        - in_transit
+        - delivered
+        - cancelled
+      example: in_transit
+
+    OrderCreate:
+      type: object
+      description: Вхідна модель створення замовлення
+      required:
+        - item_name
+        - quantity
+        - destination
+      properties:
+        item_name:
+          type: string
+          description: Найменування вантажу
+          example: Контролер PLC-200
+        quantity:
+          type: integer
+          minimum: 1
+          description: Кількість одиниць
+          example: 5
+        destination:
+          type: string
+          description: Пункт призначення доставки
+          example: м. Чернівці, склад №4
+
+    OrderCreateResponse:
+      type: object
+      description: Відповідь при створенні замовлення
+      required:
+        - status
+        - order
+      properties:
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        order:
+          $ref: '#/components/schemas/OrderCreate'
+
+    OrderStatusResponse:
+      type: object
+      description: Відповідь зі статусом замовлення
+      required:
+        - order_id
+        - status
+      properties:
+        order_id:
+          type: integer
+          description: Ідентифікатор замовлення
+          example: 101
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+
+    HealthResponse:
+      type: object
+      description: Відповідь перевірки здоров'я сервісу
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - ok
+          example: ok
+
+    Error:
+      type: object
+      description: Уніфікований формат помилки API
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          description: Код помилки
+          example: ORDER_NOT_FOUND
+        message:
+          type: string
+          description: Текстовий опис помилки
+          example: Замовлення з вказаним ID не знайдено

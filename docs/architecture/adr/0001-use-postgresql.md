@@ -1,6 +1,15 @@
-# ADR-0001: Use PostgreSQL instead of SQLite for Order Persistence
-- **Status:** Accepted
-- **Context:** Initial prototype in Lab 1 used SQLite, which caused write locks under concurrent API requests and lacked network isolation in containers.
-- **Considered Alternatives:** SQLite (single file), MongoDB (document store), PostgreSQL 15 (relational ACID DB).
-- **Decision:** Adopt PostgreSQL 15 as the primary relational database in Docker Compose.
-- **Consequences:** Safe concurrent writes, strict schema integrity, and standard `pg_dump` backups; requires running a separate DB container.
+---
+owner: Іван Кіореско
+status: published
+review_date: 2027-05-20
+tags:
+  - architecture
+  - adr
+---
+
+# ADR-0001: Використання PostgreSQL 15 замість SQLite
+
+- **Статус:** Accepted
+- **Контекст:** Файлова БД SQLite спричиняла блокування запису при конкурентних HTTP-запитах.
+- **Рішення:** Перехід на реляційну СУБД PostgreSQL 15 у контейнері Docker.
+- **Зв'язки:** [[sdd|SDD]], [[isd|ISD]], [[legacy-sqlite-notes|Архів нотаток SQLite]].
