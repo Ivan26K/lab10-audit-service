@@ -4,7 +4,7 @@ TODAY = datetime.date.today()
 expired_docs, deprecated_docs = [], []
 
 for filepath in sorted(glob.glob("docs/**/*.md", recursive=True)):
-    with open(filepath, "r", encoding="utf-8") as f:
+    with open(filepath, "r", encoding="utf-8", errors="replace") as f:
         content = f.read()
     match = re.match(r"^---\s*\n(.*?)\n---", content, re.DOTALL)
     if not match:
