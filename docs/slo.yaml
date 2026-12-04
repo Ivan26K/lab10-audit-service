@@ -1,0 +1,67 @@
+# Специфікація рівня послуг "як код" — Logistic Order Service
+# owner: Іван Кіореско | status: published | review_date: 2027-03-05
+# SLI  — що і як вимірюємо (формула над метриками Prometheus)
+# SLO  — внутрішня ціль команди
+# SLA  — зовнішня обіцянка клієнту (консервативніша за SLO); SLO − SLA = буфер надійності
+# Джерело значень: модельні метрики (Prometheus з ЛР2 для цього сервісу ще не підключено);
+# назви метрик відповідають prometheus-fastapi-instrumentator.
+
+service: logistic-order-service
+window:
+  type: rolling
+  length: 30d          # 30 × 24 × 60 = 43 200 хвилин
+  minutes: 43200
+
+slis:
+  - id: SLI-1-availability
+    name: Доступність API
+    definition: >
+      Частка HTTP-запитів до /orders/* з кодом відповіді, що не є 5xx,
+      від усіх запитів до /orders/* за ковзне вікно 30 днів.
+      Запити зі статусом 4xx вважаються успішними (помилка клієнта, а не сервісу).
+    good_events: sum(increase(http_requests_total{handler=~"/orders.*",status!~"5.."}[30d]))
+    total_events: sum(increase(http_requests_total{handler=~"/orders.*"}[30d]))
+    slo: 99.5
+    sla: 99.0
+    reliability_buffer: 0.5
+    error_budget:
+      percent: 0.5
+      minutes_per_window: 216     # (100 − 99.5) % × 43 200 = 216 хв
+    sla_budget_minutes: 432       # (100 − 99.0) % × 43 200 = 432 хв
+
+  - id: SLI-2-latency
+    name: Латентність API
+    definition: >
+      Частка успішних (не 5xx) запитів до /orders/*, обслужених швидше за 300 мс
+      (вимірюється на сервері, від отримання запиту до відправки відповіді), за 30 днів.
+    good_events: sum(increase(http_request_duration_seconds_bucket{handler=~"/orders.*",le="0.3"}[30d]))
+    total_events: sum(increase(http_request_duration_seconds_count{handler=~"/orders.*"}[30d]))
+    slo: 99.0
+    sla: 97.5
+    reliability_buffer: 1.5
+    error_budget:
+      percent: 1.0
+      minutes_per_window: 432     # (100 − 99.0) % × 43 200 = 432 хв
+    sla_budget_minutes: 1080      # (100 − 97.5) % × 43 200 = 1 080 хв
+
+  - id: SLI-3-notification-delivery
+    name: Доставка подій про замовлення
+    definition: >
+      Частка подій order.created / order.cancelled, підтверджених брокером RabbitMQ
+      (publisher confirm = ack) протягом 60 с після створення, від усіх згенерованих подій за 30 днів.
+    good_events: sum(increase(notification_publish_success_total[30d]))
+    total_events: sum(increase(notification_publish_attempts_total[30d]))
+    slo: 99.9
+    sla: 99.5
+    reliability_buffer: 0.4
+    error_budget:
+      percent: 0.1
+      minutes_per_window: 43.2    # (100 − 99.9) % × 43 200 = 43.2 хв
+    sla_budget_minutes: 216       # (100 − 99.5) % × 43 200 = 216 хв
+
+alerting:
+  burn_rate:
+    fast: { factor: 14.4, window: 1h, severity: SEV-2 }   # 2 % місячного бюджету за 1 год
+    slow: { factor: 6,    window: 6h, severity: SEV-3 }   # 5 % бюджету за 6 год
+
+policy: docs/operations/error-budget.md

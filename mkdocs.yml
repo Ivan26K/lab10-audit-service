@@ -41,6 +41,9 @@ markdown_extensions:
   - tables
   - toc:
       permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
 
 nav:
   - Головна (Рівень 1): index.md
@@ -57,6 +60,20 @@ nav:
           - ADR-0001 Використання PostgreSQL: architecture/adr/0001-use-postgresql.md
           - ADR-0002 Асинхронні сповіщення RabbitMQ: architecture/adr/0002-use-rabbitmq.md
           - ADR-0003 Підхід API-first та OpenAPI: architecture/adr/0003-adopt-openapi-first.md
+  - Експлуатація та супровід (ЛР12):
+      - RB-001 Відновлення сервісу: runbooks/RB-001.md
+      - Error Budget Policy: operations/error-budget.md
+      - Управління змінами:
+          - RFC-001: changes/RFC-001.md
+          - Impact Analysis RFC-001: changes/RFC-001-impact.md
+          - Протокол CCB-2026-12: changes/CCB-2026-12-protocol.md
+          - Release Checklist: changes/release-checklist.md
+      - Інциденти та legacy:
+          - Legacy-модуль notifications: maintenance/legacy-notifications.md
+          - Incident Report INC-001: maintenance/incident-INC-001.md
+          - Post-Mortem та RCA INC-001: maintenance/postmortem-INC-001.md
+          - План CAPA: maintenance/capa-INC-001.md
+      - SWEBOK Maintenance Plan: maintenance-plan.md
   - Архів (Deprecated):
       - Нотатки прототипу SQLite: archive/legacy-sqlite-notes.md
       - Старий SDD: archive/sdd-legacy.md
